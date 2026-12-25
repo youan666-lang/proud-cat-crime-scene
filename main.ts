@@ -35,6 +35,10 @@ function measure(buf: Buffer): { width: number; height: number } {
 
 const { width, height } = measure(bytes);
 if (width !== 1024 || height !== 1024) throw new Error(`picture measures ${width}x${height}; want 1024x1024`);
+if (width * height !== 1024 * 1024) throw new Error('pixel count is not the square the gate expects');
+// The scene is wordless: refuse a picture carrying a JPEG comment
+// segment, where a caption could hide.
+if (bytes.includes(Buffer.from([0xff, 0xfe]))) throw new Error('picture carries a comment segment; the cat says nothing');
 if (width !== height) throw new Error('the scene must be square');
 
 const destination = process.env.MAKEFUN_OUTPUT_DIR || '/output';
